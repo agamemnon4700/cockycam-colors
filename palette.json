@@ -1,0 +1,55 @@
+{
+  "name": "CockyCam color palette",
+  "updated": "2026-11-30",
+  "about": "The color list for every app made with the CockyCam look. This file is the source: palette.css, palette.html and README.md are built from it by build_palette.py. Only colors with status 'approved' are decided. 'open' colors were shown and not picked, 'proposed' colors are gap-fillers waiting for a yes, and 'not-used' colors were shown and passed over.",
+  "surfaces": {
+    "dark": "#0D011E",
+    "light": "#FEF9F9"
+  },
+  "families": ["purple", "magenta", "pink", "red", "orange", "yellow", "yellow-green", "green", "aqua", "cyan", "blue", "neutral"],
+  "familyRep": {"purple": "primary", "magenta": "letters-upper", "pink": "lobe-pink", "red": "recording-warm-red", "orange": "proposed-orange", "yellow": "proposed-yellow", "yellow-green": "neon-lime", "green": "neon-spring", "aqua": "proposed-aqua", "cyan": "blue-glow", "blue": "blue", "neutral": "background"},
+  "colors": [
+    {"id": "background", "name": "Background", "hex": "#0D011E", "status": "approved", "group": "Logo colors", "family": "neutral", "approved": "2026-11-15", "rule": "12", "role": "The dark violet-black behind everything.", "note": "Sampled from the CockyCam iOS logo."},
+    {"id": "primary", "name": "Primary purple", "hex": "#4501FC", "status": "approved", "group": "Logo colors", "family": "purple", "approved": "2026-11-15", "rule": "13", "role": "Main brand and accent color: buttons, fills, active states, key shapes.", "note": "Lower part of the Cocky letters. Never text on the dark background; on dark give it a lighter rim, glow or label."},
+    {"id": "letters-upper", "name": "Upper letters orchid", "hex": "#F25EFB", "status": "approved", "group": "Logo colors", "family": "magenta", "approved": "2026-11-15", "rule": "12", "role": "Top of the Cocky letters, which fade down into the primary purple.", "note": "Rim highlight on the very top edge is #FC86FA."},
+    {"id": "lobe-pink", "name": "Lobe pink", "hex": "#FB05A7", "status": "approved", "group": "Logo colors", "family": "pink", "approved": "2026-11-15", "rule": "12", "role": "The big lobe on top of the logo. Covers the hot end of the palette.", "note": ""},
+    {"id": "lobe-small-left", "name": "Small lobe, left", "hex": "#FB07CB", "status": "approved", "group": "Logo colors", "family": "magenta", "approved": "2026-11-15", "rule": "12", "role": "The small left lobe.", "note": ""},
+    {"id": "lobe-small-right", "name": "Small lobe, right", "hex": "#FB04BE", "status": "approved", "group": "Logo colors", "family": "magenta", "approved": "2026-11-15", "rule": "12", "role": "The small right lobe.", "note": ""},
+    {"id": "cam-light", "name": "Cam light", "hex": "#D477FD", "status": "approved", "group": "Logo colors", "family": "purple", "approved": "2026-11-15", "rule": "12", "role": "The light color on the word Cam.", "note": "Rim highlight is #F8ACFA."},
+    {"id": "white", "name": "White", "hex": "#FEF9F9", "status": "approved", "group": "Logo colors", "family": "neutral", "approved": "2026-11-15", "rule": "12", "role": "Text and light surfaces. A faint warm off-white, not pure white.", "note": ""},
+
+    {"id": "blue", "name": "Near-primary blue", "hex": "#4766FF", "status": "approved", "group": "Supporting blue", "family": "blue", "approved": "2026-11-15", "rule": "12", "role": "Supporting blue, 26 degrees of hue from the primary.", "note": "Just under 4.5:1 on both dark and white: fills, icons, headings, large or bold text. A suggested job (live or active states and links) was not confirmed."},
+
+    {"id": "pointer", "name": "Hooker's green", "hex": "#49796B", "status": "approved", "group": "Pointer and caret", "family": "green", "approved": "2026-11-15", "rule": "15", "role": "The mouse pointer and the text caret, in every app.", "note": "Where the platform will not let the app set them, say so instead of faking it. Where the app draws it over the primary purple, add a thin light outline."},
+
+    {"id": "neon-lime", "name": "Lime", "hex": "#BAFE03", "status": "approved", "group": "Neon greens", "family": "yellow-green", "approved": "2026-11-30", "rule": "12", "role": "No job assigned yet.", "note": "Exact inverse of the primary purple. Farthest in hue from the pointer, so it weakens the pointer least."},
+    {"id": "neon-green", "name": "Bright green", "hex": "#2AFF00", "status": "approved", "group": "Neon greens", "family": "green", "approved": "2026-11-30", "rule": "12", "role": "No job assigned yet.", "note": "Halfway between lime and spring green."},
+    {"id": "neon-spring", "name": "Spring-style green", "hex": "#04FA58", "status": "approved", "group": "Neon greens", "family": "green", "approved": "2026-11-30", "rule": "12", "role": "No job assigned yet.", "note": "Inverse of the lobe pink. Not the web color named SpringGreen, which is #00FF7F. Closest in hue to the pointer."},
+
+    {"id": "recording-crimson", "name": "Recording crimson", "hex": "#DC143C", "status": "approved", "group": "Recording sign", "family": "red", "approved": "2026-11-15", "rule": "17", "role": "One of three colors the Recording label and circle shift between.", "note": "4.0:1 on dark: set the label large or bold. The only place red is used."},
+    {"id": "recording-warm-red", "name": "Recording warm red", "hex": "#FF1900", "status": "approved", "group": "Recording sign", "family": "red", "approved": "2026-11-15", "rule": "17", "role": "Second color in the Recording shift.", "note": ""},
+    {"id": "recording-red-orange", "name": "Recording red-orange", "hex": "#FF3300", "status": "approved", "group": "Recording sign", "family": "red", "approved": "2026-11-15", "rule": "17", "role": "Third color in the Recording shift. Also the first choice if an app ever needs an error red (ask first).", "note": ""},
+    {"id": "recording-plate", "name": "Recording plate", "hex": "#020004", "alpha": 0.9, "status": "approved", "group": "Recording sign", "family": "neutral", "approved": "2026-11-18", "rule": "17", "role": "The dark pill the Recording sign sits on, over the video (the shadowy layer).", "note": "Used at 90 percent. Size 196 x 38, radius 19, in the running CockyCam program."},
+
+    {"id": "blue-electric", "name": "Electric blue", "hex": "#0095FF", "status": "open", "group": "Blues", "family": "blue", "role": "", "note": "Shown 2026-11-15, not picked. 6.5:1 on dark."},
+    {"id": "blue-glow", "name": "Glow blue", "hex": "#00BFFF", "status": "open", "group": "Blues", "family": "cyan", "role": "", "note": "Shown, not picked. Leans cyan."},
+    {"id": "blue-deep", "name": "Deep electric blue", "hex": "#006AFF", "status": "open", "group": "Blues", "family": "blue", "role": "", "note": "Shown, not picked."},
+    {"id": "blue-azure", "name": "Azure-leaning blue", "hex": "#2681FF", "status": "open", "group": "Blues", "family": "blue", "role": "", "note": "Shown, not picked."},
+    {"id": "blue-most-electric", "name": "Most electric blue", "hex": "#265CFF", "status": "open", "group": "Blues", "family": "blue", "role": "", "note": "Shown, not picked. Fills only on dark."},
+    {"id": "green-web-spring", "name": "Spring green (web)", "hex": "#00FF7F", "status": "open", "group": "Greens", "family": "green", "role": "", "note": "The real named color SpringGreen. Never shown as a candidate."},
+    {"id": "green-darker-spring", "name": "Darker spring green", "hex": "#00882D", "status": "open", "group": "Greens", "family": "green", "role": "", "note": "Made up by Claude as a darker partner for the spring-style green. 4.4:1 on dark and on white."},
+
+    {"id": "proposed-yellow", "name": "Highlighter yellow", "hex": "#FFE600", "status": "proposed", "group": "Gap-fillers", "family": "yellow", "role": "", "note": "Claude's proposal: a true yellow in the same neon strength as the greens."},
+    {"id": "proposed-orange", "name": "Neon orange", "hex": "#FF8A00", "status": "proposed", "group": "Gap-fillers", "family": "orange", "role": "", "note": "Claude's proposal: sits between the red-orange and the yellow, with a golden undertone."},
+    {"id": "proposed-aqua", "name": "Neon aqua", "hex": "#00E5CF", "status": "proposed", "group": "Gap-fillers", "family": "aqua", "role": "", "note": "Claude's proposal: fills the gap between the greens and the glow blue."},
+    {"id": "proposed-surface", "name": "Violet surface", "hex": "#1B0A33", "status": "proposed", "group": "Gap-fillers", "family": "neutral", "role": "", "note": "Claude's proposal: a panel or card one step lighter than the background, same violet tint."},
+    {"id": "proposed-line", "name": "Violet line", "hex": "#4A3B66", "status": "proposed", "group": "Gap-fillers", "family": "neutral", "role": "", "note": "Claude's proposal: thin lines and dividers. Not for text."},
+    {"id": "proposed-muted-text", "name": "Violet muted text", "hex": "#C4BAD6", "status": "proposed", "group": "Gap-fillers", "family": "neutral", "role": "", "note": "Claude's proposal: the quiet detail line under a heading, kept strong enough to read."},
+
+    {"id": "blue-almost-purple", "name": "Almost-purple blue", "hex": "#5747FF", "status": "not-used", "group": "Passed over", "family": "blue", "role": "", "note": "Only 11 degrees from the primary: reads as a lighter purple."},
+    {"id": "blue-cobalt", "name": "Cobalt", "hex": "#0047AB", "status": "not-used", "group": "Passed over", "family": "blue", "role": "", "note": "Ruled out: murky on the dark background."},
+    {"id": "red-golden", "name": "Golden red-orange", "hex": "#FF550D", "status": "not-used", "group": "Passed over", "family": "orange", "role": "", "note": "Shown while exploring reds. No red is wanted outside the Recording sign."},
+    {"id": "red-rose", "name": "Rose red", "hex": "#FF2E74", "status": "not-used", "group": "Passed over", "family": "pink", "role": "", "note": "Shown while exploring reds. Only 20 degrees from the lobe pink."},
+    {"id": "red-muted-rose", "name": "Muted rose", "hex": "#DB5879", "status": "not-used", "group": "Passed over", "family": "pink", "role": "", "note": "Shown while exploring reds."}
+  ]
+}

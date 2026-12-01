@@ -1,0 +1,25 @@
+/* CockyCam color palette. Approved colors only.
+   Generated from palette.json by build_palette.py: edit palette.json, then rebuild. */
+:root {
+  --cc-background: #0D011E; /* Background */
+  --cc-primary: #4501FC; /* Primary purple */
+  --cc-letters-upper: #F25EFB; /* Upper letters orchid */
+  --cc-lobe-pink: #FB05A7; /* Lobe pink */
+  --cc-lobe-small-left: #FB07CB; /* Small lobe, left */
+  --cc-lobe-small-right: #FB04BE; /* Small lobe, right */
+  --cc-cam-light: #D477FD; /* Cam light */
+  --cc-white: #FEF9F9; /* White */
+  --cc-blue: #4766FF; /* Near-primary blue */
+  --cc-pointer: #49796B; /* Hooker's green */
+  --cc-neon-lime: #BAFE03; /* Lime */
+  --cc-neon-green: #2AFF00; /* Bright green */
+  --cc-neon-spring: #04FA58; /* Spring-style green */
+  --cc-recording-crimson: #DC143C; /* Recording crimson */
+  --cc-recording-warm-red: #FF1900; /* Recording warm red */
+  --cc-recording-red-orange: #FF3300; /* Recording red-orange */
+  --cc-recording-plate: rgb(2 0 4 / 90%); /* Recording plate, #020004 at 90 percent */
+}
+
+/* Rule 15: the pointer and text caret are Hooker's green in every app.
+   A web app can set the caret like this (the pointer needs a custom cursor image):
+     input, textarea, [contenteditable] { caret-color: var(--cc-pointer); } */
