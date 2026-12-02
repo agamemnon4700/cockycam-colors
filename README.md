@@ -4,7 +4,7 @@ One list of colors for every app made with the CockyCam look. Open `palette.html
 
 - `palette.json` is the source. Every color has a status.
 - `palette.css` has CSS variables for the **approved** colors only.
-- `palette.html` is the visual sheet. It runs offline and sends nothing anywhere.
+- `palette.html` is the visual sheet. It runs offline and sends nothing anywhere. A Mood bar at the bottom mutes or flattens every color live (muted, matte, plain gray or purple gray), moves the dots on the wheel to match, and copies the adjusted colors as CSS variables.
 - `build_palette.py` rebuilds the other files from `palette.json` (Python 3, standard library only): `python build_palette.py`
 
 ## Statuses

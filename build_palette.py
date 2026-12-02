@@ -262,7 +262,8 @@ def wheel_svg():
     # main spoke
     mx, my = pt(R_RING0 - 4, MAIN_HUE)
     o.append(f'<line x1="{CX}" y1="{CY}" x2="{f(mx)}" y2="{f(my)}" class="mainspoke"/>')
-    # dots
+    # trails (filled in by the Mood bar: a thin line from where each dot started to where it is now), then dots
+    o.append('<g id="trails"></g>')
     for c in colors:
         if c["family"] == "neutral" or c.get("stack"):
             continue
@@ -310,10 +311,10 @@ def rchip(c):
     cont = f"On dark {c['cdark']:.1f}:1 · on white {c['cwhite']:.1f}:1"
     extra = " ".join(x for x in (c["role"], c["note"]) if x)
     return (f'<div class="rchip fl" data-status="{c["status"]}">'
-            f'<span class="rsw2" style="background:{c["hex"]}"></span>'
+            f'<span class="rsw2" data-bg="{c["hex"]}" style="background:{c["hex"]}"></span>'
             f'<span class="rtext"><b>{html.escape(c["name"])}</b><br>'
-            f'<span class="rhex">{up(c["hex"])}</span> · {STATUS_SHORT[c["status"]]}<br>'
-            f'<span class="rsmall">{cont}</span><br>'
+            f'<span class="rhex" data-hexlabel="{c["hex"]}">{up(c["hex"])}</span> · {STATUS_SHORT[c["status"]]}<br>'
+            f'<span class="rsmall" data-ct="{c["hex"]}" data-form="line">{cont}</span><br>'
             f'<span class="rsmall">{html.escape(extra)}</span></span></div>')
 
 
@@ -321,7 +322,7 @@ def ramp_html():
     ordered = sorted(RAMP_COLORS, key=lum_key)
     o = ['<div class="strip" id="strip" aria-label="Every purple, darkest to lightest">']
     for c in ordered:
-        o.append(f'<span class="blk" style="background:{c["hex"]}" title="{html.escape(c["name"])} {up(c["hex"])}"></span>')
+        o.append(f'<span class="blk" data-bg="{c["hex"]}" data-name="{html.escape(c["name"])}" style="background:{c["hex"]}" title="{html.escape(c["name"])} {up(c["hex"])}"></span>')
     o.append('</div>')
     o.append('<div class="stripcap"><span>darkest</span><span>lightest</span></div>')
     for b in RAMP:
@@ -334,8 +335,8 @@ def ramp_html():
 
 def chip(c):
     return (f'<button class="chip fl" data-id="{c["id"]}" data-status="{c["status"]}">'
-            f'<span class="chipsw" style="background:{c["hex"]}"></span>'
-            f'<span class="chiptext"><b>{html.escape(c["name"])}</b><br>{up(c["hex"])} · {STATUS_SHORT[c["status"]]}</span></button>')
+            f'<span class="chipsw" data-bg="{c["hex"]}"' + (f' data-alpha="{c["alpha"]}"' if c.get("alpha") else "") + f' style="background:{c["hex"]}"></span>'
+            f'<span class="chiptext"><b>{html.escape(c["name"])}</b><br><span data-hexlabel="{c["hex"]}">{up(c["hex"])}</span> · {STATUS_SHORT[c["status"]]}</span></button>')
 
 
 def card(c):
@@ -347,16 +348,17 @@ def card(c):
     if alpha:
         cont = f"<p>Used at {round(alpha * 100)} percent over the video.</p>"
     else:
-        cont = (f"<p>On dark {c['cdark']:.1f}:1 · on white {c['cwhite']:.1f}:1</p>"
-                f"<p class=\"use\">On dark: {use_words(c['cdark'])}. On white: {use_words(c['cwhite'])}.</p>")
+        cont = (f'<div data-ct="{c["hex"]}" data-form="card">'
+                f"<p>On dark {c['cdark']:.1f}:1 · on white {c['cwhite']:.1f}:1</p>"
+                f"<p class=\"use\">On dark: {use_words(c['cdark'])}. On white: {use_words(c['cwhite'])}.</p></div>")
     where = where_words(c)
     extra = c["role"] or c["note"]
     if c["role"] and c["note"]:
         extra = c["role"] + " " + c["note"]
     return (f'<article class="card" data-status="{c["status"]}">'
-            f'<div class="cardsw" style="background:{bg}"></div>'
+            f'<div class="cardsw" data-bg="{c["hex"]}"' + (f' data-alpha="{alpha}"' if alpha else "") + f' style="background:{bg}"></div>'
             f'<h4>{html.escape(c["name"])}</h4>'
-            f'<p class="hex">{up(c["hex"])}</p>{cont}'
+            f'<p class="hex" data-hexlabel="{c["hex"]}">{up(c["hex"])}</p>{cont}'
             f'<p class="where">{where}</p>'
             f'<p class="note">{html.escape(extra)}</p></article>')
 
@@ -402,7 +404,7 @@ def coverage_html():
     o = ['<table class="cov"><thead><tr><th>Family</th><th>Approved colors</th><th>Waiting</th><th>Status</th></tr></thead><tbody>']
     for fam, ap, op, pr, state, cls in coverage_rows():
         def sw(lst):
-            return " ".join(f'<span class="mini" style="background:{c["hex"]}" title="{html.escape(c["name"])} {up(c["hex"])}"></span>' for c in lst) or "none"
+            return " ".join(f'<span class="mini" data-bg="{c["hex"]}"' + (f' data-alpha="{c["alpha"]}"' if c.get("alpha") else "") + f' data-name="{html.escape(c["name"])}" style="background:{c["hex"]}" title="{html.escape(c["name"])} {up(c["hex"])}"></span>' for c in lst) or "none"
         waiting = sw(op + pr) if (op or pr) else "none"
         o.append(f'<tr class="{cls}"><td><b>{fam}</b></td><td>{sw(ap)}</td><td>{waiting}</td><td>{state}</td></tr>')
     o.append('</tbody></table>')
@@ -433,7 +435,7 @@ def detail_data():
             "name": c["name"], "hex": up(c["hex"]), "alpha": c.get("alpha"),
             "status": STATUS_LABEL[c["status"]], "group": c["group"], "family": c["family"],
             "hue": None if (c["family"] == "neutral" and not c["tint"]) else round(c["hue"]),
-            "tint": c["tint"],
+            "tint": c["tint"], "hueF": round(c["hue"], 3), "cdarkF": c["cdark"],
             "stack": byid[c["stack"]]["name"] if c.get("stack") else None,
             "chroma": round(c["chroma"] * 100),
             "dist": None if c["dist"] is None else round(c["dist"]),
@@ -460,7 +462,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 html{scrollbar-width:none;scroll-behavior:smooth;scroll-padding-top:96px;background:var(--bg)}
 html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
 body{margin:0;background:var(--bg);color:var(--white);font:18px/1.6 "Segoe UI",system-ui,sans-serif;caret-color:#49796B}
-.wrap{max-width:1180px;margin:0 auto;padding:0 28px 120px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px 260px}
 header.top{display:flex;align-items:center;gap:24px;padding:36px 0 20px}
 header.top img{height:84px;width:auto}
 h1{font-size:40px;line-height:1.15;margin:0 0 6px;font-weight:700}
@@ -486,9 +488,9 @@ section{padding-top:64px}
 .mainspoke{stroke:var(--white);stroke-width:2;stroke-dasharray:2 5;opacity:.7}
 .famline{stroke:var(--bg);stroke-width:3}
 .famlabel{fill:var(--white);font:600 18px "Segoe UI",system-ui,sans-serif}
-.maintag{fill:var(--white);font:700 15px "Segoe UI",system-ui,sans-serif;letter-spacing:.08em}
+.maintag{fill:var(--white);font:700 15px "Segoe UI",system-ui,sans-serif;letter-spacing:.08em;paint-order:stroke;stroke:#0D011E;stroke-width:5px;stroke-linejoin:round;pointer-events:none}
 body.noguides .guides{display:none}
-.dot{transition:transform .25s}
+.dot{transition:none}
 .dot .hit{fill:transparent}
 .dot .shape{stroke:var(--white);stroke-width:3;transition:stroke .2s,stroke-width .2s}
 .dot .sh-open{stroke-dasharray:4 3;stroke-width:2.5}
@@ -548,6 +550,35 @@ tr.gap td:last-child{color:var(--white);text-decoration:underline wavy var(--pin
 tr.warn td:last-child{text-decoration:underline dashed var(--cam);text-underline-offset:5px}
 code{font:17px Consolas,monospace;background:var(--soft);padding:2px 6px;border-radius:4px}
 #selftest{font:16px Consolas,monospace;color:var(--dim);margin-top:40px}
+.trail{stroke:rgba(254,249,249,.42);stroke-width:2;stroke-dasharray:3 4;fill:none;pointer-events:none}
+.trail.still{display:none}
+.mood{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:3px solid var(--cam);padding:8px 28px 10px}
+.mood-in{max-width:1500px;margin:0 auto}
+.m-status{margin:0 0 2px;font-weight:600;font-size:16px;line-height:1.25}
+.m-row{display:flex;gap:6px 28px;flex-wrap:wrap;align-items:flex-end}
+.m-ctl{flex:1 1 240px;min-width:220px;display:block}
+.m-top{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:18px;line-height:1.25}
+.m-top output{font:700 20px Consolas,monospace}
+.m-cap{display:flex;justify-content:space-between;color:var(--dim);font-size:16px;line-height:1.2}
+.m-gray{flex:0 0 auto}
+.m-grp{display:flex;gap:8px}
+.mood button.big{min-height:52px;padding:0 16px;white-space:nowrap}
+.mood input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:34px;margin:0;width:100%}
+.mood input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:rgba(254,249,249,.30)}
+.mood input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;border-radius:50%;background:var(--white);border:5px solid var(--primary);box-shadow:0 0 0 2px var(--cam)}
+.mood input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:rgba(254,249,249,.30)}
+.mood input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--white);border:5px solid var(--primary);box-shadow:0 0 0 2px var(--cam)}
+.mood input[type=range]:focus-visible{outline:3px solid var(--cam);outline-offset:4px}
+#d-was{font-weight:600}
+@media(max-width:700px){
+  .wrap{padding-bottom:300px}
+  .mood{padding:6px 12px 8px}
+  .m-row{gap:2px 14px}
+  .m-ctl{flex:1 1 40%;min-width:140px}
+  .m-cap{display:none}
+  .m-gray .m-top{display:none}
+  .mood button.big{min-height:48px;padding:0 10px}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -557,7 +588,7 @@ code{font:17px Consolas,monospace;background:var(--soft);padding:2px 6px;border-
   <img src="__COCKY__" alt="Cocky, the CockyCam mascot">
   <div>
     <h1>CockyCam colors</h1>
-    <p class="lead">Every approved color, where it sits on the color wheel, and how much of each to use. Updated __UPDATED__.</p>
+    <p class="lead">Every approved color, where it sits on the color wheel, and how much of each to use. Slide the Mood bar at the bottom to mute or flatten them all and watch it change. Updated __UPDATED__.</p>
     <p class="counts">__COUNTS__</p>
   </div>
 </header>
@@ -572,6 +603,7 @@ code{font:17px Consolas,monospace;background:var(--soft);padding:2px 6px;border-
 <section id="wheel">
   <h2>1. The color wheel</h2>
   <p class="lead">Around the wheel is the hue, the color family. The distance from the middle is how vivid: the middle is muted, the rim is full strength. The outer ring names the general families; each dot is one specific color. Tap a dot to see it.</p>
+  <p class="lead" style="margin-top:12px"><b>Try the Mood bar at the bottom of the screen.</b> Drag Muted to drain the color and every dot slides toward the middle of the wheel. Drag Matte to flatten it: blacks lift and whites soften. A thin dashed line trails back to where each dot started. Every swatch, number and bar on this page follows along.</p>
   <div class="filters">
     <button class="big" data-filter="approved" aria-pressed="true">Approved: shown</button>
     <button class="big" data-filter="open" aria-pressed="true">Open: shown</button>
@@ -595,6 +627,7 @@ code{font:17px Consolas,monospace;background:var(--soft);padding:2px 6px;border-
       <span class="tag" id="d-status"></span>
       <h3 id="d-name"></h3>
       <p class="dhex" id="d-hex"></p>
+      <p id="d-was" hidden></p>
       <p id="d-where"></p>
       <p id="d-contrast"></p>
       <p id="d-role"></p>
@@ -641,6 +674,28 @@ code{font:17px Consolas,monospace;background:var(--soft);padding:2px 6px;border-
 </section>
 <div id="selftest" hidden></div>
 </div>
+<div class="mood" id="mood" role="group" aria-label="Mood: make every color more muted or more matte">
+  <div class="mood-in">
+    <p class="m-status" id="m-status" aria-live="polite"></p>
+    <div class="m-row">
+      <label class="m-ctl" for="muted"><span class="m-top"><span>Muted</span><output id="o-muted" for="muted">0%</output></span>
+        <input type="range" id="muted" min="0" max="100" step="1" value="0">
+        <span class="m-cap"><span>full color</span><span>all gray</span></span></label>
+      <label class="m-ctl" for="matte"><span class="m-top"><span>Matte</span><output id="o-matte" for="matte">0%</output></span>
+        <input type="range" id="matte" min="0" max="100" step="1" value="0">
+        <span class="m-cap"><span>crisp</span><span>flat and chalky</span></span></label>
+      <div class="m-gray"><span class="m-top"><span>The gray is</span></span>
+        <div class="m-grp">
+          <button class="big" data-gray="plain" aria-pressed="true">Plain gray</button>
+          <button class="big off" data-gray="purple" aria-pressed="false">Purple gray</button>
+        </div></div>
+      <div class="m-grp">
+        <button class="big off" id="mreset">Back to original</button>
+        <button class="big" id="mcopy">Copy these colors</button>
+      </div>
+    </div>
+  </div>
+</div>
 <script>
 const DATA = __DATA__;
 const ROWS = __ROWS__;
@@ -648,23 +703,80 @@ const MAIN_ID = "primary";
 const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => [...r.querySelectorAll(s)];
 
+/* ---- mood engine: muted, matte and the kind of gray. Plain RGB math, runs on this page only, sends nothing anywhere.
+   Matte squeezes every channel (blacks lift, whites soften). Muted slides each color toward a gray of the same brightness.
+   Both keep the hue, so on the wheel a dot only ever slides straight toward the middle, never around it. ---- */
+const SURF = {dark:"__SURFDARK__", light:"__SURFLIGHT__"};
+const GEO = {cx:__CX__, cy:__CY__, rdot:__RDOT__, rmin:26};
+const mood = {muted:0, matte:0, gray:"plain"};
+const cache = new Map();
+const hex2 = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16));
+const lin = c => { c /= 255; return c <= 0.04045 ? c/12.92 : Math.pow((c+0.055)/1.055, 2.4); };
+const to8 = x => Math.max(0, Math.min(255, Math.round(x)));
+const toHex = (r,g,b) => "#" + [r,g,b].map(x => to8(x).toString(16).padStart(2,"0")).join("").toUpperCase();
+const brightOf = (r,g,b) => 0.2126*r + 0.7152*g + 0.0722*b;
+/* the direction the main purple leans away from a gray of its own brightness: "purple gray" leans this way */
+const MAIN_DIR = (() => { const [r,g,b] = hex2(DATA.primary.swatch), y = brightOf(r,g,b), v = [r-y, g-y, b-y], n = Math.hypot(v[0], v[1], v[2]); return v.map(x => x/n); })();
+/* adj(hex): the color after the Mood bar. At 0 and 0 it is the color itself, untouched. */
+function adj(hex){
+  let res = cache.get(hex); if(res) return res;
+  const rgb0 = hex2(hex);
+  if(mood.muted === 0 && mood.matte === 0){
+    res = {hex: hex.toUpperCase(), r:rgb0[0], g:rgb0[1], b:rgb0[2]};
+  } else {
+    const m = mood.muted/100, t = mood.matte/100, lo = 46*t, hi = 255 - 25.5*t;
+    let c = rgb0.map(x => lo + x*(hi - lo)/255);                       /* matte */
+    const y = brightOf(c[0], c[1], c[2]);
+    let tgt = [y, y, y];
+    if(mood.gray === "purple"){                                          /* purple gray: drain toward a gray that leans toward the main purple */
+      const k = 26*Math.sqrt(Math.max(0, 4*(y/255)*(1 - y/255)));
+      tgt = tgt.map((v,i) => Math.min(255, Math.max(0, v + k*MAIN_DIR[i])));
+    }
+    c = c.map((x,i) => x*(1-m) + tgt[i]*m);                             /* muted */
+    res = {hex: toHex(c[0], c[1], c[2]), r:c[0], g:c[1], b:c[2]};
+  }
+  cache.set(hex, res); return res;
+}
+const lumOf = h => { const [r,g,b] = hex2(h); return 0.2126*lin(r) + 0.7152*lin(g) + 0.0722*lin(b); };
+const contrast = (a,b) => { const x = lumOf(a), y = lumOf(b); return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05); };
+const words = r => r >= 7 ? "text: strong" : r >= 4.5 ? "text: fine" : r >= 3 ? "large or bold text only" : "fills only, not text";
+const bestText = bg => contrast(bg, "#FEF9F9") >= contrast(bg, "#0D011E") ? "#FEF9F9" : "#0D011E";
+const angd = (a,b) => { const d = Math.abs(a-b) % 360; return Math.min(d, 360-d); };
+/* where a color sits on the wheel: hue (degrees) and how vivid (max minus min of the channels) */
+function posOf(c, hue0){
+  const r = c.r/255, g = c.g/255, b = c.b/255, mx = Math.max(r,g,b), mn = Math.min(r,g,b), d = mx - mn;
+  let h = null;
+  if(d > 1e-6){ h = mx === r ? ((g-b)/d) % 6 : (mx === g ? (b-r)/d + 2 : (r-g)/d + 4); h *= 60; if(h < 0) h += 360; }
+  const hue = h === null ? hue0 : h;
+  const rr = Math.max(GEO.rmin, GEO.rdot*Math.sqrt(d)), a = hue*Math.PI/180;
+  return {x: GEO.cx + rr*Math.sin(a), y: GEO.cy - rr*Math.cos(a), hue: hue, chroma: d};
+}
+const liveOf = id => { const d = DATA[id], a = adj(d.swatch); return Object.assign({a: a}, posOf(a, d.hueF)); };
+const alphaCss = (a, al) => "rgb(" + to8(a.r) + " " + to8(a.g) + " " + to8(a.b) + " / " + Math.round(al*100) + "%)";
+
 /* ---- wheel: choose a color ---- */
+let selId = "primary";
 function select(id){
   const d = DATA[id]; if(!d) return;
+  selId = id;
+  const LV = liveOf(id), MH = liveOf("primary").hue, D = adj(SURF.dark).hex, W = adj(SURF.light).hex;
   $$(".dot,.chip").forEach(el => el.classList.toggle("sel", el.dataset.id === id));
-  $("#d-sw").style.background = d.alpha ? "rgb(2 0 4 / 90%)" : d.swatch;
+  $("#d-sw").style.background = d.alpha ? alphaCss(LV.a, d.alpha) : LV.a.hex;
+  const was = $("#d-was"); was.hidden = LV.a.hex === d.hex; was.textContent = "Was " + d.hex + " before the Mood bar.";
   $("#d-status").textContent = d.status;
   $("#d-name").textContent = d.name;
-  $("#d-hex").textContent = d.hex + (d.alpha ? " at " + Math.round(d.alpha*100) + " percent" : "");
+  $("#d-hex").textContent = LV.a.hex + (d.alpha ? " at " + Math.round(d.alpha*100) + " percent" : "");
+  const hueTxt = "Hue " + Math.round(LV.hue) + " degrees, " + Math.round(angd(LV.hue, MH)) + " degrees from the main color";
   $("#d-where").textContent = d.hue === null
     ? "Neutral: no hue."
     : (d.tint
-        ? "Neutral, tinted violet. Hue " + d.hue + " degrees, " + d.dist + " degrees from the main color. Too dark for the wheel: see the purples in section 2."
-        : "Family: " + d.family + ". Hue " + d.hue + " degrees, " + d.dist + " degrees from the main color. Vividness " + d.chroma + " out of 100."
+        ? "Neutral, tinted violet. " + hueTxt + ". Too dark for the wheel: see the purples in section 2."
+        : "Family: " + d.family + ". " + hueTxt + ". Vividness " + Math.round(LV.chroma*100) + " out of 100."
           + (d.stack ? " On the wheel it sits under " + d.stack + ", the same hue and vividness; only its lightness differs (see section 2)." : ""));
+  const cdv = contrast(LV.a.hex, D), cwv = contrast(LV.a.hex, W);
   $("#d-contrast").textContent = d.alpha
     ? "Drawn at " + Math.round(d.alpha*100) + " percent over the video."
-    : "On dark " + d.cdark + ":1 (" + d.udark + "). On white " + d.cwhite + ":1 (" + d.uwhite + ").";
+    : "On dark " + cdv.toFixed(1) + ":1 (" + words(cdv) + "). On white " + cwv.toFixed(1) + ":1 (" + words(cwv) + ").";
   $("#d-role").textContent = [d.role, d.note].filter(Boolean).join(" ");
 }
 $$(".dot").forEach(el => {
@@ -728,6 +840,7 @@ function render(){
   ROWS.forEach((row, i) => {
     const tr = rows[i];
     $("input", tr).value = r[i];
+    $(".rsw", tr).style.background = adj(row.rep).hex;
     const cells = tr.querySelectorAll("td");
     cells[3].textContent = r[i] + "%";
     cells[4].textContent = i === mi ? "the main" : (r[i] === 0 ? "none" : (r[mi] / r[i]).toFixed(1).replace(/\.0$/, "") + " : 1");
@@ -736,9 +849,9 @@ function render(){
   ROWS.forEach((row, i) => {
     if(r[i] <= 0) return;
     const s = document.createElement("div");
-    s.className = "seg"; s.style.width = vals[i] + "%"; s.style.background = row.rep;
-    s.style.color = (row.key === "neutral" || row.key === "purple" || row.key === "blue" || row.key === "green") ? "#FEF9F9" : "#0D011E";
-    if(row.key === "green") s.style.color = "#0D011E";
+    const segBg = adj(row.rep).hex;
+    s.className = "seg"; s.style.width = vals[i] + "%"; s.style.background = segBg;
+    s.style.color = bestText(segBg);
     s.textContent = r[i] >= 7 ? row.label.split(" (")[0].replace("Main purple family","Main purple") + " " + r[i] + "%" : "";
     s.title = row.label + " " + r[i] + "%";
     stack.appendChild(s);
@@ -757,8 +870,93 @@ $("#copy").addEventListener("click", async e => {
   b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy this rule", 2000);
 });
 
+/* ---- Mood bar: wire the controls, move the dots, repaint everything ---- */
+const trails = {};
+(function(){
+  const grp = $("#trails");
+  $$(".dot").forEach(el => {
+    const d = DATA[el.dataset.id], [r,g,b] = hex2(d.swatch), p = posOf({r:r, g:g, b:b}, d.hueF);
+    const ln = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    ln.setAttribute("class", "trail fl still"); ln.dataset.status = el.dataset.status;
+    ["x1","x2"].forEach(k => ln.setAttribute(k, p.x.toFixed(1))); ["y1","y2"].forEach(k => ln.setAttribute(k, p.y.toFixed(1)));
+    ln.x0 = p.x; ln.y0 = p.y; grp.appendChild(ln); trails[el.dataset.id] = ln;
+  });
+})();
+const READ = Object.keys(DATA).filter(id => DATA[id].status === "Approved" && !DATA[id].alpha && DATA[id].cdarkF >= 4.5);
+function applyMood(){
+  cache.clear();
+  const D = adj(SURF.dark).hex, W = adj(SURF.light).hex;
+  $$("[data-bg]").forEach(el => {
+    const a = adj(el.dataset.bg), al = el.dataset.alpha;
+    el.style.background = al ? alphaCss(a, +al) : a.hex;
+    if(el.dataset.name) el.title = el.dataset.name + " " + a.hex;
+  });
+  $$("[data-hexlabel]").forEach(el => { el.textContent = adj(el.dataset.hexlabel).hex; });
+  $$("[data-ct]").forEach(el => {
+    const h = adj(el.dataset.ct).hex, cd = contrast(h, D), cw = contrast(h, W);
+    const line = "On dark " + cd.toFixed(1) + ":1 · on white " + cw.toFixed(1) + ":1";
+    if(el.dataset.form === "card") el.innerHTML = "<p>" + line + '</p><p class="use">On dark: ' + words(cd) + ". On white: " + words(cw) + ".</p>";
+    else el.textContent = line;
+  });
+  $$(".dot").forEach(el => {
+    const d = DATA[el.dataset.id], LV = liveOf(el.dataset.id);
+    el.querySelector(".shape").setAttribute("fill", LV.a.hex);
+    el.style.transform = "translate(" + LV.x.toFixed(1) + "px, " + LV.y.toFixed(1) + "px)";
+    el.setAttribute("aria-label", d.name + " " + LV.a.hex);
+    const t = trails[el.dataset.id];
+    t.setAttribute("x2", LV.x.toFixed(1)); t.setAttribute("y2", LV.y.toFixed(1));
+    t.classList.toggle("still", Math.hypot(LV.x - t.x0, LV.y - t.y0) < 2);
+  });
+  const ok = READ.filter(id => contrast(adj(DATA[id].swatch).hex, D) >= 4.5).length, orig = mood.muted === 0 && mood.matte === 0;
+  $("#m-status").textContent = (orig ? "Original colors." : "Muted " + mood.muted + " percent, matte " + mood.matte + " percent, " + (mood.gray === "plain" ? "plain gray." : "purple gray."))
+    + " Colors readable as text on dark: " + ok + " of " + READ.length + "."
+    + (ok < READ.length ? " " + (READ.length - ok) + " now fall below 4.5:1 and are for fills only." : "");
+  select(selId);
+  render();
+}
+function setMood(m, t, g){
+  mood.muted = Math.round(m); mood.matte = Math.round(t); if(g) mood.gray = g;
+  $("#muted").value = mood.muted; $("#matte").value = mood.matte;
+  $("#o-muted").textContent = mood.muted + "%"; $("#o-matte").textContent = mood.matte + "%";
+  $$("[data-gray]").forEach(b => { const on = b.dataset.gray === mood.gray; b.setAttribute("aria-pressed", on); b.classList.toggle("off", !on); });
+  applyMood();
+}
+let anim = 0;
+function animateTo(m, t){
+  cancelAnimationFrame(anim);
+  const m0 = mood.muted, t0 = mood.matte;
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){ setMood(m, t, "plain"); return; }
+  const start = performance.now(), span = 260;
+  const step = now => {
+    const k = Math.min(1, (now - start)/span), e = 1 - Math.pow(1 - k, 3);
+    setMood(m0 + (m - m0)*e, t0 + (t - t0)*e, k >= 1 ? "plain" : null);
+    if(k < 1) anim = requestAnimationFrame(step);
+  };
+  anim = requestAnimationFrame(step);
+}
+function moodCss(){
+  const out = ["/* CockyCam colors. Mood: muted " + mood.muted + "%, matte " + mood.matte + "%, " + (mood.gray === "plain" ? "plain gray" : "purple gray") + " (0% and 0% is the original palette) */", ":root {"];
+  Object.keys(DATA).forEach(id => {
+    const d = DATA[id]; if(d.status !== "Approved") return;
+    const a = adj(d.swatch);
+    out.push("  --cc-" + id + ": " + (d.alpha ? alphaCss(a, d.alpha) : a.hex) + "; /* " + d.name + " */");
+  });
+  out.push("}"); return out.join("\n");
+}
+$("#muted").addEventListener("input", e => { cancelAnimationFrame(anim); setMood(+e.target.value, mood.matte); });
+$("#matte").addEventListener("input", e => { cancelAnimationFrame(anim); setMood(mood.muted, +e.target.value); });
+$$("[data-gray]").forEach(b => b.addEventListener("click", () => setMood(mood.muted, mood.matte, b.dataset.gray)));
+$("#mreset").addEventListener("click", () => animateTo(0, 0));
+$("#mcopy").addEventListener("click", async e => {
+  const b = e.currentTarget, text = moodCss();
+  try { await navigator.clipboard.writeText(text); }
+  catch(_) { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
+  b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy these colors", 2000);
+});
+
 select(MAIN_ID);
 render();
+setMood(0, 0, "plain");
 
 /* ---- self test: open palette.html?selftest ---- */
 if(location.search.includes("selftest")){
@@ -778,6 +976,29 @@ if(location.search.includes("selftest")){
   ok("purple ramp lists __NRAMP__ colors", $$(".rchip").length === __NRAMP__);
   ok("every ramp color is in a band", $$(".rgrid").length === __NBANDS__);
   ok("no wheel dot is drawn twice", new Set($$(".dot").map(e => e.dataset.id)).size === $$(".dot").length);
+  /* Mood bar */
+  const dotR = () => { const m = /translate\(([\d.\-]+)px, ([\d.\-]+)px\)/.exec($('.dot[data-id="primary"]').style.transform); return Math.hypot(+m[1] - GEO.cx, +m[2] - GEO.cy); };
+  setMood(0, 0, "plain");
+  const r0 = dotR();
+  ok("mood 0 and 0 leaves #4501FC untouched", adj("#4501FC").hex === "#4501FC");
+  ok("mood 0 and 0 shows no trails", $$(".trail:not(.still)").length === 0);
+  setMood(100, 0, "plain");
+  ok("muted 100, plain: every color is a gray", Object.keys(DATA).every(id => { const a = adj(DATA[id].swatch); return Math.max(a.r, a.g, a.b) - Math.min(a.r, a.g, a.b) <= 1.01; }));
+  ok("muted 100: the primary dot moves toward the middle", dotR() < r0*0.3);
+  ok("muted 100: trails appear", $$(".trail:not(.still)").length > 5);
+  setMood(50, 0, "plain");
+  ok("muted 50: every vivid color keeps its hue, so dots slide straight inward", Object.keys(DATA).every(id => DATA[id].hue === null || DATA[id].tint || angd(liveOf(id).hue, DATA[id].hueF) < 0.6));
+  setMood(0, 100, "plain");
+  ok("matte 100: blacks lifted, whites softened", lumOf(adj("#0D011E").hex) > lumOf("#0D011E")*3 && lumOf(adj("#FEF9F9").hex) < lumOf("#FEF9F9")*0.85);
+  setMood(100, 0, "purple");
+  ok("purple gray: the neon green drains to a gray that leans purple", (a => a.b > a.g)(adj("#2AFF00")));
+  setMood(40, 30, "plain");
+  ok("status line counts the readable colors", /of \d+\./.test($("#m-status").textContent));
+  ok("copy text names the primary", /--cc-primary: #[0-9A-F]{6};/.test(moodCss()));
+  setMood(0, 0, "plain");
+  ok("back to original: the dot returns to its first spot", Math.abs(dotR() - r0) < 0.2);
+  ok("back to original: every hex label is the original", $$("[data-hexlabel]").every(el => el.textContent === el.dataset.hexlabel.toUpperCase()));
+  ok("swatches are tagged for the Mood bar", $$("[data-bg]").length > 100);
   const el = $("#selftest"); el.hidden = false; el.textContent = out.join("\n");
 }
 </script>
@@ -803,6 +1024,8 @@ def build_html():
     page = page.replace("__COUNTS__", count_line)
     page = page.replace("__WHEEL__", wheel_svg())
     page = page.replace("__NEUTRALS__", "\n".join(chip(c) for c in neutrals))
+    page = page.replace("__SURFDARK__", up(SURF_DARK)).replace("__SURFLIGHT__", up(SURF_LIGHT))
+    page = page.replace("__CX__", str(CX)).replace("__CY__", str(CY)).replace("__RDOT__", str(R_DOT))
     page = page.replace("__RAMP__", ramp_html())
     page = page.replace("__NRAMP__", str(len(RAMP_COLORS)))
     page = page.replace("__NBANDS__", str(len(RAMP)))
@@ -836,7 +1059,7 @@ def build_readme():
         "",
         "- `palette.json` is the source. Every color has a status.",
         "- `palette.css` has CSS variables for the **approved** colors only.",
-        "- `palette.html` is the visual sheet. It runs offline and sends nothing anywhere.",
+        "- `palette.html` is the visual sheet. It runs offline and sends nothing anywhere. A Mood bar at the bottom mutes or flattens every color live (muted, matte, plain gray or purple gray), moves the dots on the wheel to match, and copies the adjusted colors as CSS variables.",
         "- `build_palette.py` rebuilds the other files from `palette.json` (Python 3, standard library only): `python build_palette.py`",
         "",
         "## Statuses",
