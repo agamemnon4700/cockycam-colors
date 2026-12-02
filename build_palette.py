@@ -97,6 +97,9 @@ for c in colors:
     if c["family"] not in FAMILY_ORDER:
         sys.exit("bad family on " + c["id"])
     c["hue"], c["chroma"] = hue_chroma(c["hex"])
+    _h, c["sat"], c["val"] = colorsys.rgb_to_hsv(*(x / 255 for x in rgb(c["hex"])))
+    # a "tinted neutral" is a very dark or very pale color that still leans a clear hue (the dark violets)
+    c["tint"] = c["family"] == "neutral" and c["sat"] >= 0.4 and c["val"] >= 0.08
     c["cdark"] = ratio(c["hex"], SURF_DARK)
     c["cwhite"] = ratio(c["hex"], SURF_LIGHT)
     if c["family"] != "neutral" and c["chroma"] >= 0.3:
@@ -133,10 +136,45 @@ def dist_words(fam):
 
 
 for c in colors:
-    if c["family"] == "neutral":
+    if c["family"] == "neutral" and not c["tint"]:
         c["dist"] = None
     else:
         c["dist"] = ang_dist(c["hue"], MAIN_HUE)
+
+# ---------- the purple ramp: bands, in the order given in palette.json ----------
+RAMP = DATA.get("ramp", [])
+BAND_IDS = [b["id"] for b in RAMP]
+for c in colors:
+    if "ramp" in c and c["ramp"] not in BAND_IDS:
+        sys.exit("bad ramp band on " + c["id"])
+RAMP_COLORS = [c for c in colors if "ramp" in c]
+
+# ---------- wheel placement: a color that lands on top of another one is not drawn twice ----------
+CX, CY = 400, 350
+R_DOT, R_RING0, R_RING1, R_LABEL = 215, 236, 266, 288
+STACK_PX = 9  # closer than this and the two dots would be one blob
+
+
+def dot_xy(c):
+    rr = max(26, R_DOT * math.sqrt(c["chroma"]))
+    a = math.radians(c["hue"])
+    return CX + rr * math.sin(a), CY - rr * math.cos(a)
+
+
+_placed = []
+for st in STATUSES:  # approved colors claim their spot first
+    for c in colors:
+        if c["status"] != st or c["family"] == "neutral":
+            continue
+        x, y = dot_xy(c)
+        c["stack"] = None
+        for o in _placed:
+            ox, oy = dot_xy(o)
+            if math.hypot(x - ox, y - oy) < STACK_PX:
+                c["stack"] = o["id"]
+                break
+        if c["stack"] is None:
+            _placed.append(c)
 
 
 def up(h):
@@ -169,11 +207,7 @@ def build_css():
     return "\n".join(lines)
 
 
-# ---------- wheel geometry ----------
-CX, CY = 400, 350
-R_DOT, R_RING0, R_RING1, R_LABEL = 215, 236, 266, 288
-
-
+# ---------- wheel geometry (centre and radii are set above) ----------
 def pt(r, deg):
     a = math.radians(deg)
     return CX + r * math.sin(a), CY - r * math.cos(a)
@@ -230,7 +264,7 @@ def wheel_svg():
     o.append(f'<line x1="{CX}" y1="{CY}" x2="{f(mx)}" y2="{f(my)}" class="mainspoke"/>')
     # dots
     for c in colors:
-        if c["family"] == "neutral":
+        if c["family"] == "neutral" or c.get("stack"):
             continue
         rr = max(26, R_DOT * math.sqrt(c["chroma"]))
         x, y = pt(rr, c["hue"])
@@ -249,13 +283,55 @@ def wheel_svg():
             f'<g class="dot fl" data-id="{c["id"]}" data-status="{st}" tabindex="0" role="button" '
             f'aria-label="{html.escape(c["name"])} {up(c["hex"])}" transform="translate({f(x)} {f(y)})">'
             f'<circle r="17" class="hit"/>{shape}</g>')
-    tx, ty = pt(R_DOT * math.sqrt(main["chroma"]) - 34, MAIN_HUE)
+    tx, ty = pt(R_DOT * math.sqrt(main["chroma"]) - 80, MAIN_HUE)  # inside the wheel, clear of the dot cluster on the rim
     o.append(f'<text x="{f(tx)}" y="{f(ty + 5)}" text-anchor="middle" class="maintag">MAIN</text>')
     o.append('</svg>')
     return "\n".join(o)
 
 
 # ---------- html pieces ----------
+def where_words(c):
+    if c["family"] == "neutral" and not c["tint"]:
+        return "no hue (neutral)"
+    if c["family"] == "neutral":
+        return f"neutral, tinted violet · hue {c['hue']:.0f}° · {c['dist']:.0f}° from the main"
+    s = f"{c['family']} · hue {c['hue']:.0f}° · {c['dist']:.0f}° from the main"
+    if c.get("stack"):
+        s += f" · sits under {byid[c['stack']]['name']} on the wheel"
+    return s
+
+
+def lum_key(c):
+    return lum(c["hex"])
+
+
+def rchip(c):
+    """One purple-ramp entry: a big swatch, the name, the hex, how readable it is, and what it is for."""
+    cont = f"On dark {c['cdark']:.1f}:1 · on white {c['cwhite']:.1f}:1"
+    extra = " ".join(x for x in (c["role"], c["note"]) if x)
+    return (f'<div class="rchip fl" data-status="{c["status"]}">'
+            f'<span class="rsw2" style="background:{c["hex"]}"></span>'
+            f'<span class="rtext"><b>{html.escape(c["name"])}</b><br>'
+            f'<span class="rhex">{up(c["hex"])}</span> · {STATUS_SHORT[c["status"]]}<br>'
+            f'<span class="rsmall">{cont}</span><br>'
+            f'<span class="rsmall">{html.escape(extra)}</span></span></div>')
+
+
+def ramp_html():
+    ordered = sorted(RAMP_COLORS, key=lum_key)
+    o = ['<div class="strip" id="strip" aria-label="Every purple, darkest to lightest">']
+    for c in ordered:
+        o.append(f'<span class="blk" style="background:{c["hex"]}" title="{html.escape(c["name"])} {up(c["hex"])}"></span>')
+    o.append('</div>')
+    o.append('<div class="stripcap"><span>darkest</span><span>lightest</span></div>')
+    for b in RAMP:
+        items = sorted([c for c in RAMP_COLORS if c["ramp"] == b["id"]], key=lum_key)
+        o.append(f'<h3>{html.escape(b["title"])} ({len(items)})</h3>')
+        o.append(f'<p class="lead">{html.escape(b["about"])}</p>')
+        o.append('<div class="rgrid">' + "\n".join(rchip(c) for c in items) + '</div>')
+    return "\n".join(o)
+
+
 def chip(c):
     return (f'<button class="chip fl" data-id="{c["id"]}" data-status="{c["status"]}">'
             f'<span class="chipsw" style="background:{c["hex"]}"></span>'
@@ -273,8 +349,7 @@ def card(c):
     else:
         cont = (f"<p>On dark {c['cdark']:.1f}:1 · on white {c['cwhite']:.1f}:1</p>"
                 f"<p class=\"use\">On dark: {use_words(c['cdark'])}. On white: {use_words(c['cwhite'])}.</p>")
-    where = ("no hue (neutral)" if c["family"] == "neutral"
-             else f"{c['family']} · hue {c['hue']:.0f}° · {c['dist']:.0f}° from the main")
+    where = where_words(c)
     extra = c["role"] or c["note"]
     if c["role"] and c["note"]:
         extra = c["role"] + " " + c["note"]
@@ -357,7 +432,9 @@ def detail_data():
         d[c["id"]] = {
             "name": c["name"], "hex": up(c["hex"]), "alpha": c.get("alpha"),
             "status": STATUS_LABEL[c["status"]], "group": c["group"], "family": c["family"],
-            "hue": None if c["family"] == "neutral" else round(c["hue"]),
+            "hue": None if (c["family"] == "neutral" and not c["tint"]) else round(c["hue"]),
+            "tint": c["tint"],
+            "stack": byid[c["stack"]]["name"] if c.get("stack") else None,
             "chroma": round(c["chroma"] * 100),
             "dist": None if c["dist"] is None else round(c["dist"]),
             "cdark": round(c["cdark"], 1), "cwhite": round(c["cwhite"], 1),
@@ -446,6 +523,16 @@ input[type=range]{width:100%;height:40px;accent-color:var(--cam)}
 .num{font:700 20px Consolas,monospace;white-space:nowrap}
 .btnrow{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
 pre#rule{white-space:pre-wrap;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:18px 20px;font:17px/1.55 Consolas,monospace;margin:12px 0}
+.strip{display:flex;height:96px;border:2px solid var(--white);border-radius:6px;overflow:hidden;margin:22px 0 6px}
+.blk{flex:1}
+.stripcap{display:flex;justify-content:space-between;font-weight:600;margin-bottom:8px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:20px;margin:16px 0 8px}
+.rchip{display:flex;gap:16px;align-items:flex-start;padding:14px;border:1px solid var(--line);background:var(--soft);border-radius:6px}
+.rsw2{width:72px;height:72px;border-radius:4px;border:1px solid var(--line);flex:none}
+.rtext{font-size:16px;line-height:1.45}
+.rtext b{font-size:18px}
+.rhex{font:700 18px Consolas,monospace}
+.rsmall{color:var(--dim)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:24px;margin:14px 0 8px}
 .card{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:14px}
 .card p{margin:4px 0;font-size:16px;line-height:1.5}
@@ -476,9 +563,10 @@ code{font:17px Consolas,monospace;background:var(--soft);padding:2px 6px;border-
 </header>
 <nav class="map" aria-label="Where things are">
   <a href="#wheel">1. The wheel</a>
-  <a href="#ratio">2. Main vs the others</a>
-  <a href="#colors">3. Every color</a>
-  <a href="#missing">4. What is missing</a>
+  <a href="#purples">2. The purples</a>
+  <a href="#ratio">3. Main vs the others</a>
+  <a href="#colors">4. Every color</a>
+  <a href="#missing">5. What is missing</a>
 </nav>
 
 <section id="wheel">
@@ -513,12 +601,18 @@ code{font:17px Consolas,monospace;background:var(--soft);padding:2px 6px;border-
     </aside>
   </div>
   <h3>Neutrals</h3>
-  <p class="lead">These have no hue, so they are not on the wheel.</p>
+  <p class="lead">Whites, near-blacks and very pale tints have no clear hue, so they are not on the wheel. The dark violets are in the purples below.</p>
   <div class="chips">__NEUTRALS__</div>
 </section>
 
+<section id="purples">
+  <h2>2. The purples</h2>
+  <p class="lead">Purple is the main color, so here is every purple in one place. The wheel shows hue and vividness but not lightness, so a lighter and a darker step of the same purple sit on top of each other there. This strip shows the steps instead: every purple, darkest to lightest.</p>
+  __RAMP__
+</section>
+
 <section id="ratio">
-  <h2>2. The main color versus the other hue families</h2>
+  <h2>3. The main color versus the other hue families</h2>
   <p class="lead">The main color is the primary purple __MAINHEX__, at hue __MAINHUE__ degrees. "Degrees away" is how far a family sits from it on the wheel: close ones are neighbours, far ones are opposite. Drag a bar to say how much of the screen a family gets. The others shrink or grow so the total stays 100 percent. The starting numbers are a rough guess, not approved.</p>
   <div class="stack" id="stack" aria-label="Share of the screen by color family"></div>
   <table id="ratiotable">
@@ -533,13 +627,13 @@ code{font:17px Consolas,monospace;background:var(--soft);padding:2px 6px;border-
 </section>
 
 <section id="colors">
-  <h2>3. Every color</h2>
+  <h2>4. Every color</h2>
   <p class="lead">Each color with its hex code, how readable it is as text on the dark background and on white, and where it sits on the wheel. Approved first.</p>
   __CARDS__
 </section>
 
 <section id="missing">
-  <h2>4. What is missing</h2>
+  <h2>5. What is missing</h2>
   <p class="lead">Each hue family and whether it has an approved color. Wavy underline means nothing is waiting; dashed means something is shown or proposed and needs a yes.</p>
   __COVERAGE__
   <h3>How to use this in another app</h3>
@@ -564,7 +658,10 @@ function select(id){
   $("#d-hex").textContent = d.hex + (d.alpha ? " at " + Math.round(d.alpha*100) + " percent" : "");
   $("#d-where").textContent = d.hue === null
     ? "Neutral: no hue."
-    : "Family: " + d.family + ". Hue " + d.hue + " degrees, " + d.dist + " degrees from the main color. Vividness " + d.chroma + " out of 100.";
+    : (d.tint
+        ? "Neutral, tinted violet. Hue " + d.hue + " degrees, " + d.dist + " degrees from the main color. Too dark for the wheel: see the purples in section 2."
+        : "Family: " + d.family + ". Hue " + d.hue + " degrees, " + d.dist + " degrees from the main color. Vividness " + d.chroma + " out of 100."
+          + (d.stack ? " On the wheel it sits under " + d.stack + ", the same hue and vividness; only its lightness differs (see section 2)." : ""));
   $("#d-contrast").textContent = d.alpha
     ? "Drawn at " + Math.round(d.alpha*100) + " percent over the video."
     : "On dark " + d.cdark + ":1 (" + d.udark + "). On white " + d.cwhite + ":1 (" + d.uwhite + ").";
@@ -677,6 +774,10 @@ if(location.search.includes("selftest")){
   $("#reset").click(); ok("reset", vals[0] === 60 && vals[1] === 25);
   $("[data-filter=approved]").click(); ok("hide approved", $$('.dot[data-status="approved"]').every(e => e.classList.contains("gone")));
   $("[data-filter=approved]").click(); ok("show approved", $$('.dot[data-status="approved"]').every(e => !e.classList.contains("gone")));
+  ok("purple ramp strip has __NRAMP__ blocks", $$("#strip .blk").length === __NRAMP__);
+  ok("purple ramp lists __NRAMP__ colors", $$(".rchip").length === __NRAMP__);
+  ok("every ramp color is in a band", $$(".rgrid").length === __NBANDS__);
+  ok("no wheel dot is drawn twice", new Set($$(".dot").map(e => e.dataset.id)).size === $$(".dot").length);
   const el = $("#selftest"); el.hidden = false; el.textContent = out.join("\n");
 }
 </script>
@@ -689,7 +790,8 @@ def build_html():
     counts = {s: sum(1 for c in colors if c["status"] == s) for s in STATUSES}
     count_line = (f"{counts['approved']} approved · {counts['open']} open · "
                   f"{counts['proposed']} proposed · {counts['not-used']} passed over")
-    neutrals = sorted([c for c in colors if c["family"] == "neutral"], key=lambda c: lum(c["hex"]))
+    # neutrals that are in the purple ramp are shown there, not twice
+    neutrals = sorted([c for c in colors if c["family"] == "neutral" and "ramp" not in c], key=lambda c: lum(c["hex"]))
     page = TEMPLATE
     cocky = HERE / "assets" / "cocky.png"
     if cocky.exists():  # embed so palette.html is one portable file
@@ -701,6 +803,9 @@ def build_html():
     page = page.replace("__COUNTS__", count_line)
     page = page.replace("__WHEEL__", wheel_svg())
     page = page.replace("__NEUTRALS__", "\n".join(chip(c) for c in neutrals))
+    page = page.replace("__RAMP__", ramp_html())
+    page = page.replace("__NRAMP__", str(len(RAMP_COLORS)))
+    page = page.replace("__NBANDS__", str(len(RAMP)))
     page = page.replace("__MAINHEX__", up(main["hex"]))
     page = page.replace("__MAINHUE__", f"{MAIN_HUE:.0f}")
     page = page.replace("__CARDS__", sections_for_colors())
@@ -752,6 +857,14 @@ def build_readme():
         if not items:
             continue
         out += ["", f"## {STATUS_LABEL[st]} ({len(items)})", "", md_table(items)]
+    out += ["", "## The purples, darkest to lightest", "",
+            "Purple is the main color. The color wheel shows hue and vividness but not lightness, so the steps of one purple are listed here by band."]
+    for b in RAMP:
+        items = sorted([c for c in RAMP_COLORS if c["ramp"] == b["id"]], key=lum_key)
+        out += ["", f"**{b['title']}.** {b['about']}", "", "| Color | Hex | Status | What it is for |", "|---|---|---|---|"]
+        for c in items:
+            what = " ".join(x for x in (c["role"], c["note"]) if x).replace("|", "/")
+            out.append(f"| {c['name']} | `{up(c['hex'])}` | {STATUS_SHORT[c['status']]} | {what} |")
     out += ["", "## Coverage by hue family", "", "| Family | Approved | Waiting | Status |", "|---|---|---|---|"]
     for fam, ap, op, pr, state, cls in coverage_rows():
         a = ", ".join(f"`{up(c['hex'])}`" for c in ap) or "none"

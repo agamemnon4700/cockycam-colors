@@ -18,6 +18,27 @@
   --cc-recording-warm-red: #FF1900; /* Recording warm red */
   --cc-recording-red-orange: #FF3300; /* Recording red-orange */
   --cc-recording-plate: rgb(2 0 4 / 90%); /* Recording plate, #020004 at 90 percent */
+  --cc-program-background: #0E0121; /* Program window background */
+  --cc-layer: #14012A; /* Layer */
+  --cc-pressed: #15012B; /* Pressed */
+  --cc-card: #1A0132; /* Card */
+  --cc-hover: #1E0538; /* Hover */
+  --cc-stroke-divider: #260153; /* Divider line */
+  --cc-stroke-subtle: #2E0160; /* Subtle outline */
+  --cc-stroke-strong: #B859A0; /* Strong outline */
+  --cc-accent-pressed: #2D02B0; /* Accent, pressed step */
+  --cc-accent-middle: #4202EB; /* Accent, middle step */
+  --cc-accent-hover: #5B02FB; /* Accent, hover step */
+  --cc-accent-glow: #D764FB; /* Accent glow */
+  --cc-status-live: #B940FB; /* Live status */
+  --cc-status-info: #FD91FC; /* Info status */
+  --cc-text-secondary: #FED2FD; /* Secondary text */
+  --cc-status-ready: #FEE2F5; /* Ready status */
+  --cc-status-problem: #FC0A73; /* Problem status */
+  --cc-program-pink: #FC20B3; /* Program pink */
+  --cc-text-primary: #FEFCFE; /* Program text */
+  --cc-text-tertiary: #DB8FC3; /* Tertiary text */
+  --cc-text-disabled: #970383; /* Disabled text */
 }
 
 /* Rule 15: the pointer and text caret are Hooker's green in every app.

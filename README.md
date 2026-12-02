@@ -20,7 +20,7 @@ Contrast numbers are WCAG ratios against the dark background `#0D011E` and the o
 
 The main color is the primary purple `#4501FC`. The pointer and text caret are Hooker's green `#49796B` in every app. Red is used only on the Recording sign.
 
-## Approved (17)
+## Approved (38)
 
 | Color | Hex | On dark | On white | Family | Notes |
 |---|---|---|---|---|---|
@@ -41,6 +41,27 @@ The main color is the primary purple `#4501FC`. The pointer and text caret are H
 | Recording warm red | `#FF1900` | 5.2:1 | 3.7:1 | red | Second color in the Recording shift. |
 | Recording red-orange | `#FF3300` | 5.5:1 | 3.5:1 | red | Third color in the Recording shift. Also the first choice if an app ever needs an error red (ask first). |
 | Recording plate | `#020004` | at 90% | n/a | neutral | The dark pill the Recording sign sits on, over the video (the shadowy layer). Used at 90 percent. Size 196 x 38, radius 19, in the running CockyCam program. |
+| Program window background | `#0E0121` | 1.0:1 | 19.3:1 | neutral | The window color in the running CockyCam program. One step from the logo background #0D011E (Background, above). The program uses this one: pick one when the apps are unified. |
+| Layer | `#14012A` | 1.0:1 | 18.9:1 | neutral | The surface one step up from the window color. |
+| Pressed | `#15012B` | 1.0:1 | 18.8:1 | neutral | The pressed state of a surface. Almost the same as Layer. |
+| Card | `#1A0132` | 1.1:1 | 18.4:1 | neutral | Cards and panels. |
+| Hover | `#1E0538` | 1.1:1 | 17.8:1 | neutral | The hover state of a surface. |
+| Divider line | `#260153` | 1.2:1 | 16.6:1 | neutral | Lines that divide one area from another. |
+| Subtle outline | `#2E0160` | 1.2:1 | 15.6:1 | neutral | Outlines that should barely show. |
+| Strong outline | `#B859A0` | 4.8:1 | 4.0:1 | magenta | Outlines that must be seen. |
+| Accent, pressed step | `#2D02B0` | 1.7:1 | 11.5:1 | purple | A darker step of the main purple, for the pressed state. |
+| Accent, middle step | `#4202EB` | 2.3:1 | 8.3:1 | purple | A near-twin of the primary in the program's list (its accent 2). No job is named for it. Sits on top of the primary on the wheel: only its lightness differs. |
+| Accent, hover step | `#5B02FB` | 2.7:1 | 7.1:1 | purple | A lighter step of the main purple, for the hover state. |
+| Accent glow | `#D764FB` | 6.8:1 | 2.8:1 | purple | The lighter rim, glow or label that goes on primary-colored things on dark (the program's accent text color). Rule 13 asks for exactly this; Cam light #D477FD is its close neighbour. |
+| Live status | `#B940FB` | 5.0:1 | 3.9:1 | purple | The Live status. |
+| Info status | `#FD91FC` | 10.2:1 | 1.9:1 | magenta | The Info status. |
+| Secondary text | `#FED2FD` | 15.2:1 | 1.3:1 | neutral | Quieter text. A pale lilac. |
+| Ready status | `#FEE2F5` | 16.7:1 | 1.2:1 | neutral | The Ready status. A very pale pink. |
+| Problem status | `#FC0A73` | 5.2:1 | 3.7:1 | pink | The Problem status. A hot pink, not a red: the palette keeps red for the Recording sign. |
+| Program pink | `#FC20B3` | 5.8:1 | 3.4:1 | pink | The program's pink. Near the logo's lobe pink #FB05A7. |
+| Program text | `#FEFCFE` | 19.8:1 | 1.0:1 | neutral | Main text in the program. Almost the same as White #FEF9F9. |
+| Tertiary text | `#DB8FC3` | 8.4:1 | 2.3:1 | pink | The quietest text that is still meant to be read. |
+| Disabled text | `#970383` | 2.6:1 | 7.6:1 | magenta | Text that is switched off. Low contrast on purpose, for things that are switched off. Never for anything that has to be read (rule 9). |
 
 ## Open: shown, not picked (7)
 
@@ -54,34 +75,71 @@ The main color is the primary purple `#4501FC`. The pointer and text caret are H
 | Spring green (web) | `#00FF7F` | 15.0:1 | 1.3:1 | green | The real named color SpringGreen. Never shown as a candidate. |
 | Darker spring green | `#00882D` | 4.4:1 | 4.4:1 | green | Made up by Claude as a darker partner for the spring-style green. 4.4:1 on dark and on white. |
 
-## Proposed: needs a yes (6)
+## Proposed: needs a yes (3)
 
 | Color | Hex | On dark | On white | Family | Notes |
 |---|---|---|---|---|---|
 | Highlighter yellow | `#FFE600` | 15.9:1 | 1.2:1 | yellow | Claude's proposal: a true yellow in the same neon strength as the greens. |
 | Neon orange | `#FF8A00` | 8.5:1 | 2.3:1 | orange | Claude's proposal: sits between the red-orange and the yellow, with a golden undertone. |
 | Neon aqua | `#00E5CF` | 12.6:1 | 1.5:1 | aqua | Claude's proposal: fills the gap between the greens and the glow blue. |
-| Violet surface | `#1B0A33` | 1.1:1 | 17.7:1 | neutral | Claude's proposal: a panel or card one step lighter than the background, same violet tint. |
-| Violet line | `#4A3B66` | 2.0:1 | 9.5:1 | neutral | Claude's proposal: thin lines and dividers. Not for text. |
-| Violet muted text | `#C4BAD6` | 10.9:1 | 1.8:1 | neutral | Claude's proposal: the quiet detail line under a heading, kept strong enough to read. |
 
-## Passed over (5)
+## Passed over (8)
 
 | Color | Hex | On dark | On white | Family | Notes |
 |---|---|---|---|---|---|
+| Violet surface | `#1B0A33` | 1.1:1 | 17.7:1 | neutral | Claude's gap-filler idea, replaced: the CockyCam program already has the real one (Card #1A0132), so this is not needed. |
+| Violet line | `#4A3B66` | 2.0:1 | 9.5:1 | neutral | Claude's gap-filler idea, replaced: the CockyCam program already has the real one (Subtle outline #2E0160), so this is not needed. |
+| Violet muted text | `#C4BAD6` | 10.9:1 | 1.8:1 | neutral | Claude's gap-filler idea, replaced: the CockyCam program already has the real one (Secondary text #FED2FD), so this is not needed. |
 | Almost-purple blue | `#5747FF` | 3.6:1 | 5.4:1 | blue | Only 11 degrees from the primary: reads as a lighter purple. |
 | Cobalt | `#0047AB` | 2.4:1 | 8.1:1 | blue | Ruled out: murky on the dark background. |
 | Golden red-orange | `#FF550D` | 6.3:1 | 3.1:1 | orange | Shown while exploring reds. No red is wanted outside the Recording sign. |
 | Rose red | `#FF2E74` | 5.7:1 | 3.4:1 | pink | Shown while exploring reds. Only 20 degrees from the lobe pink. |
 | Muted rose | `#DB5879` | 5.5:1 | 3.5:1 | pink | Shown while exploring reds. |
 
+## The purples, darkest to lightest
+
+Purple is the main color. The color wheel shows hue and vividness but not lightness, so the steps of one purple are listed here by band.
+
+**Dark violets: backgrounds, panels and lines.** The surfaces the apps are built on. Each step is a hair lighter than the one before.
+
+| Color | Hex | Status | What it is for |
+|---|---|---|---|
+| Background | `#0D011E` | Approved | The dark violet-black behind everything. Sampled from the CockyCam iOS logo. |
+| Program window background | `#0E0121` | Approved | The window color in the running CockyCam program. One step from the logo background #0D011E (Background, above). The program uses this one: pick one when the apps are unified. |
+| Layer | `#14012A` | Approved | The surface one step up from the window color. |
+| Pressed | `#15012B` | Approved | The pressed state of a surface. Almost the same as Layer. |
+| Card | `#1A0132` | Approved | Cards and panels. |
+| Hover | `#1E0538` | Approved | The hover state of a surface. |
+| Divider line | `#260153` | Approved | Lines that divide one area from another. |
+| Subtle outline | `#2E0160` | Approved | Outlines that should barely show. |
+
+**The main purple and its steps.** The primary and the darker and lighter steps the CockyCam program uses for pressed and hover.
+
+| Color | Hex | Status | What it is for |
+|---|---|---|---|
+| Accent, pressed step | `#2D02B0` | Approved | A darker step of the main purple, for the pressed state. |
+| Accent, middle step | `#4202EB` | Approved | A near-twin of the primary in the program's list (its accent 2). No job is named for it. Sits on top of the primary on the wheel: only its lightness differs. |
+| Primary purple | `#4501FC` | Approved | Main brand and accent color: buttons, fills, active states, key shapes. Lower part of the Cocky letters. Never text on the dark background; on dark give it a lighter rim, glow or label. |
+| Accent, hover step | `#5B02FB` | Approved | A lighter step of the main purple, for the hover state. |
+
+**Light purples and tints.** Glows, labels, status colors and the quieter text colors. The lightest step is nearly white.
+
+| Color | Hex | Status | What it is for |
+|---|---|---|---|
+| Live status | `#B940FB` | Approved | The Live status. |
+| Accent glow | `#D764FB` | Approved | The lighter rim, glow or label that goes on primary-colored things on dark (the program's accent text color). Rule 13 asks for exactly this; Cam light #D477FD is its close neighbour. |
+| Upper letters orchid | `#F25EFB` | Approved | Top of the Cocky letters, which fade down into the primary purple. Rim highlight on the very top edge is #FC86FA. |
+| Cam light | `#D477FD` | Approved | The light color on the word Cam. Rim highlight is #F8ACFA. |
+| Info status | `#FD91FC` | Approved | The Info status. |
+| Secondary text | `#FED2FD` | Approved | Quieter text. A pale lilac. |
+
 ## Coverage by hue family
 
 | Family | Approved | Waiting | Status |
 |---|---|---|---|
-| purple | `#4501FC`, `#D477FD` | none | Covered |
-| magenta | `#F25EFB`, `#FB07CB`, `#FB04BE` | none | Covered |
-| pink | `#FB05A7` | none | Covered |
+| purple | `#4501FC`, `#D477FD`, `#2D02B0`, `#4202EB`, `#5B02FB`, `#D764FB`, `#B940FB` | none | Covered |
+| magenta | `#F25EFB`, `#FB07CB`, `#FB04BE`, `#B859A0`, `#FD91FC`, `#970383` | none | Covered |
+| pink | `#FB05A7`, `#FC0A73`, `#FC20B3`, `#DB8FC3` | none | Covered |
 | red | `#DC143C`, `#FF1900`, `#FF3300` | none | Covered |
 | orange | none | `#FF8A00` | Only proposed: needs a yes |
 | yellow | none | `#FFE600` | Only proposed: needs a yes |
@@ -90,7 +148,7 @@ The main color is the primary purple `#4501FC`. The pointer and text caret are H
 | aqua | none | `#00E5CF` | Only proposed: needs a yes |
 | cyan | none | `#00BFFF` | Only shown, not picked |
 | blue | `#4766FF` | `#0095FF`, `#006AFF`, `#2681FF`, `#265CFF` | Covered |
-| neutral | `#0D011E`, `#FEF9F9`, `#020004` | `#1B0A33`, `#4A3B66`, `#C4BAD6` | Covered |
+| neutral | `#0D011E`, `#FEF9F9`, `#020004`, `#0E0121`, `#14012A`, `#15012B`, `#1A0132`, `#1E0538`, `#260153`, `#2E0160`, `#FED2FD`, `#FEE2F5`, `#FEFCFE` | none | Covered |
 
 ## License
 
