@@ -20,7 +20,7 @@ Contrast numbers are WCAG ratios against the dark background `#0D011E` and the o
 
 The main color is the primary purple `#4501FC`. The pointer and text caret are Hooker's green `#49796B` in every app. Red is used only on the Recording sign.
 
-## Approved (38)
+## Approved (39)
 
 | Color | Hex | On dark | On white | Family | Notes |
 |---|---|---|---|---|---|
@@ -59,6 +59,7 @@ The main color is the primary purple `#4501FC`. The pointer and text caret are H
 | Ready status | `#FEE2F5` | 16.7:1 | 1.2:1 | neutral | The Ready status. A very pale pink. |
 | Problem status | `#FC0A73` | 5.2:1 | 3.7:1 | pink | The Problem status. A hot pink, not a red: the palette keeps red for the Recording sign. |
 | Program pink | `#FC20B3` | 5.8:1 | 3.4:1 | pink | The program's pink. Near the logo's lobe pink #FB05A7. |
+| Rose gold | `#F4A79D` | 10.4:1 | 1.9:1 | red | The Goldiecocks Zone on every CockyCam dial: its band and its words. The owner asked for a warm pink-gold and picked this one. The one color not taken from the brand artwork, which has no gold. A pale rose tint, not a red: the palette still keeps red for the Recording sign. 10.4:1 on dark. |
 | Program text | `#FEFCFE` | 19.8:1 | 1.0:1 | neutral | Main text in the program. Almost the same as White #FEF9F9. |
 | Tertiary text | `#DB8FC3` | 8.4:1 | 2.3:1 | pink | The quietest text that is still meant to be read. |
 | Disabled text | `#970383` | 2.6:1 | 7.6:1 | magenta | Text that is switched off. Low contrast on purpose, for things that are switched off. Never for anything that has to be read (rule 9). |
@@ -140,7 +141,7 @@ Purple is the main color. The color wheel shows hue and vividness but not lightn
 | purple | `#4501FC`, `#D477FD`, `#2D02B0`, `#4202EB`, `#5B02FB`, `#D764FB`, `#B940FB` | none | Covered |
 | magenta | `#F25EFB`, `#FB07CB`, `#FB04BE`, `#B859A0`, `#FD91FC`, `#970383` | none | Covered |
 | pink | `#FB05A7`, `#FC0A73`, `#FC20B3`, `#DB8FC3` | none | Covered |
-| red | `#DC143C`, `#FF1900`, `#FF3300` | none | Covered |
+| red | `#DC143C`, `#FF1900`, `#FF3300`, `#F4A79D` | none | Covered |
 | orange | none | `#FF8A00` | Only proposed: needs a yes |
 | yellow | none | `#FFE600` | Only proposed: needs a yes |
 | yellow-green | `#BAFE03` | none | Covered |

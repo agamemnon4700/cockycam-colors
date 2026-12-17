@@ -1,6 +1,6 @@
 {
   "name": "CockyCam color palette",
-  "updated": "2026-12-01",
+  "updated": "2026-12-17",
   "about": "The color list for every app made with the CockyCam look. This file is the source: palette.css, palette.html and README.md are built from it by build_palette.py. Only colors with status 'approved' are decided. 'open' colors were shown and not picked, 'proposed' colors are gap-fillers waiting for a yes, and 'not-used' colors were shown and passed over. 'ramp' marks the purples that appear in the purple ramp on the sheet, in three bands.",
   "surfaces": {"dark": "#0D011E", "light": "#FEF9F9"},
   "families": ["purple", "magenta", "pink", "red", "orange", "yellow", "yellow-green", "green", "aqua", "cyan", "blue", "neutral"],
@@ -52,6 +52,7 @@
     {"id": "status-ready", "name": "Ready status", "hex": "#FEE2F5", "status": "approved", "group": "CockyCam program theme", "family": "neutral", "approved": "in the running program", "rule": "program", "role": "The Ready status.", "note": "A very pale pink."},
     {"id": "status-problem", "name": "Problem status", "hex": "#FC0A73", "status": "approved", "group": "CockyCam program theme", "family": "pink", "approved": "in the running program", "rule": "program", "role": "The Problem status.", "note": "A hot pink, not a red: the palette keeps red for the Recording sign."},
     {"id": "program-pink", "name": "Program pink", "hex": "#FC20B3", "status": "approved", "group": "CockyCam program theme", "family": "pink", "approved": "in the running program", "rule": "program", "role": "The program's pink.", "note": "Near the logo's lobe pink #FB05A7."},
+    {"id": "rose-gold", "name": "Rose gold", "hex": "#F4A79D", "status": "approved", "group": "CockyCam program theme", "family": "red", "approved": "2026-12-17", "rule": "program", "role": "The Goldiecocks Zone on every CockyCam dial: its band and its words.", "note": "The owner asked for a warm pink-gold and picked this one. The one color not taken from the brand artwork, which has no gold. A pale rose tint, not a red: the palette still keeps red for the Recording sign. 10.4:1 on dark."},
     {"id": "text-primary", "name": "Program text", "hex": "#FEFCFE", "status": "approved", "group": "CockyCam program theme", "family": "neutral", "approved": "in the running program", "rule": "program", "role": "Main text in the program.", "note": "Almost the same as White #FEF9F9."},
     {"id": "text-tertiary", "name": "Tertiary text", "hex": "#DB8FC3", "status": "approved", "group": "CockyCam program theme", "family": "pink", "approved": "in the running program", "rule": "program", "role": "The quietest text that is still meant to be read.", "note": ""},
     {"id": "text-disabled", "name": "Disabled text", "hex": "#970383", "status": "approved", "group": "CockyCam program theme", "family": "magenta", "approved": "in the running program", "rule": "program", "role": "Text that is switched off.", "note": "Low contrast on purpose, for things that are switched off. Never for anything that has to be read (rule 9)."},
