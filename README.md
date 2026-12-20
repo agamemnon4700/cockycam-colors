@@ -20,7 +20,7 @@ Contrast numbers are WCAG ratios against the dark background `#0D011E` and the o
 
 The main color is the primary purple `#4501FC`. The pointer and text caret are Hooker's green `#49796B` in every app. Red is used only on the Recording sign.
 
-## Approved (39)
+## Approved (41)
 
 | Color | Hex | On dark | On white | Family | Notes |
 |---|---|---|---|---|---|
@@ -34,9 +34,11 @@ The main color is the primary purple `#4501FC`. The pointer and text caret are H
 | White | `#FEF9F9` | 19.4:1 | 1.0:1 | neutral | Text and light surfaces. A faint warm off-white, not pure white. |
 | Near-primary blue | `#4766FF` | 4.4:1 | 4.4:1 | blue | Supporting blue, 26 degrees of hue from the primary. Just under 4.5:1 on both dark and white: fills, icons, headings, large or bold text. A suggested job (live or active states and links) was not confirmed. |
 | Hooker's green | `#49796B` | 4.1:1 | 4.8:1 | green | The mouse pointer and the text caret, in every app. Where the platform will not let the app set them, say so instead of faking it. Where the app draws it over the primary purple, add a thin light outline. |
-| Lime | `#BAFE03` | 16.6:1 | 1.2:1 | yellow-green | No job assigned yet. Exact inverse of the primary purple. Farthest in hue from the pointer, so it weakens the pointer least. |
+| Lime | `#BAFE03` | 16.6:1 | 1.2:1 | yellow-green | Done: percent done and the Finished state in Octopussy, the Octobot printer dashboard. Exact inverse of the primary purple. Farthest in hue from the pointer, so it weakens the pointer least. |
 | Bright green | `#2AFF00` | 14.8:1 | 1.3:1 | green | No job assigned yet. Halfway between lime and spring green. |
-| Spring-style green | `#04FA58` | 14.2:1 | 1.4:1 | green | No job assigned yet. Inverse of the lobe pink. Not the web color named SpringGreen, which is #00FF7F. Closest in hue to the pointer. |
+| Spring-style green | `#04FA58` | 14.2:1 | 1.4:1 | green | Going well: the Printing state and anything at temperature in Octopussy, the Octobot printer dashboard. Inverse of the lobe pink. Not the web color named SpringGreen, which is #00FF7F. Closest in hue to the pointer. |
+| Gold | `#FFB800` | 11.6:1 | 1.7:1 | yellow | Heat, with neon orange: the Heating state, anything still warming up, the nozzle dot. First used in Octopussy, the Octobot printer dashboard. A true gold, not from the brand artwork. Reads as heat without drifting toward red, and sits beside the neon greens. 11.6:1 on dark. |
+| Neon orange | `#FF8A00` | 8.5:1 | 2.3:1 | orange | Heat, with gold: the hotter of the two warm accents. First used in Octopussy, the Octobot printer dashboard. Sits between the red-orange and the yellow, with a golden undertone. Started as a gap-filler proposal; approved together with gold. 8.5:1 on dark. |
 | Recording crimson | `#DC143C` | 4.0:1 | 4.8:1 | red | One of three colors the Recording label and circle shift between. 4.0:1 on dark: set the label large or bold. The only place red is used. |
 | Recording warm red | `#FF1900` | 5.2:1 | 3.7:1 | red | Second color in the Recording shift. |
 | Recording red-orange | `#FF3300` | 5.5:1 | 3.5:1 | red | Third color in the Recording shift. Also the first choice if an app ever needs an error red (ask first). |
@@ -76,12 +78,11 @@ The main color is the primary purple `#4501FC`. The pointer and text caret are H
 | Spring green (web) | `#00FF7F` | 15.0:1 | 1.3:1 | green | The real named color SpringGreen. Never shown as a candidate. |
 | Darker spring green | `#00882D` | 4.4:1 | 4.4:1 | green | Made up by Claude as a darker partner for the spring-style green. 4.4:1 on dark and on white. |
 
-## Proposed: needs a yes (3)
+## Proposed: needs a yes (2)
 
 | Color | Hex | On dark | On white | Family | Notes |
 |---|---|---|---|---|---|
 | Highlighter yellow | `#FFE600` | 15.9:1 | 1.2:1 | yellow | Claude's proposal: a true yellow in the same neon strength as the greens. |
-| Neon orange | `#FF8A00` | 8.5:1 | 2.3:1 | orange | Claude's proposal: sits between the red-orange and the yellow, with a golden undertone. |
 | Neon aqua | `#00E5CF` | 12.6:1 | 1.5:1 | aqua | Claude's proposal: fills the gap between the greens and the glow blue. |
 
 ## Passed over (8)
@@ -142,8 +143,8 @@ Purple is the main color. The color wheel shows hue and vividness but not lightn
 | magenta | `#F25EFB`, `#FB07CB`, `#FB04BE`, `#B859A0`, `#FD91FC`, `#970383` | none | Covered |
 | pink | `#FB05A7`, `#FC0A73`, `#FC20B3`, `#DB8FC3` | none | Covered |
 | red | `#DC143C`, `#FF1900`, `#FF3300`, `#F4A79D` | none | Covered |
-| orange | none | `#FF8A00` | Only proposed: needs a yes |
-| yellow | none | `#FFE600` | Only proposed: needs a yes |
+| orange | `#FF8A00` | none | Covered |
+| yellow | `#FFB800` | `#FFE600` | Covered |
 | yellow-green | `#BAFE03` | none | Covered |
 | green | `#49796B`, `#2AFF00`, `#04FA58` | `#00FF7F`, `#00882D` | Covered |
 | aqua | none | `#00E5CF` | Only proposed: needs a yes |

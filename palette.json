@@ -1,10 +1,10 @@
 {
   "name": "CockyCam color palette",
-  "updated": "2026-12-17",
+  "updated": "2026-12-20",
   "about": "The color list for every app made with the CockyCam look. This file is the source: palette.css, palette.html and README.md are built from it by build_palette.py. Only colors with status 'approved' are decided. 'open' colors were shown and not picked, 'proposed' colors are gap-fillers waiting for a yes, and 'not-used' colors were shown and passed over. 'ramp' marks the purples that appear in the purple ramp on the sheet, in three bands.",
   "surfaces": {"dark": "#0D011E", "light": "#FEF9F9"},
   "families": ["purple", "magenta", "pink", "red", "orange", "yellow", "yellow-green", "green", "aqua", "cyan", "blue", "neutral"],
-  "familyRep": {"purple": "primary", "magenta": "letters-upper", "pink": "lobe-pink", "red": "recording-warm-red", "orange": "proposed-orange", "yellow": "proposed-yellow", "yellow-green": "neon-lime", "green": "neon-spring", "aqua": "proposed-aqua", "cyan": "blue-glow", "blue": "blue", "neutral": "background"},
+  "familyRep": {"purple": "primary", "magenta": "letters-upper", "pink": "lobe-pink", "red": "recording-warm-red", "orange": "neon-orange", "yellow": "proposed-yellow", "yellow-green": "neon-lime", "green": "neon-spring", "aqua": "proposed-aqua", "cyan": "blue-glow", "blue": "blue", "neutral": "background"},
   "ramp": [
     {"id": "surface", "title": "Dark violets: backgrounds, panels and lines", "about": "The surfaces the apps are built on. Each step is a hair lighter than the one before."},
     {"id": "accent", "title": "The main purple and its steps", "about": "The primary and the darker and lighter steps the CockyCam program uses for pressed and hover."},
@@ -25,9 +25,12 @@
 
     {"id": "pointer", "name": "Hooker's green", "hex": "#49796B", "status": "approved", "group": "Pointer and caret", "family": "green", "approved": "2026-11-15", "rule": "15", "role": "The mouse pointer and the text caret, in every app.", "note": "Where the platform will not let the app set them, say so instead of faking it. Where the app draws it over the primary purple, add a thin light outline."},
 
-    {"id": "neon-lime", "name": "Lime", "hex": "#BAFE03", "status": "approved", "group": "Neon greens", "family": "yellow-green", "approved": "2026-11-30", "rule": "12", "role": "No job assigned yet.", "note": "Exact inverse of the primary purple. Farthest in hue from the pointer, so it weakens the pointer least."},
+    {"id": "neon-lime", "name": "Lime", "hex": "#BAFE03", "status": "approved", "group": "Neon greens", "family": "yellow-green", "approved": "2026-11-30", "rule": "12", "role": "Done: percent done and the Finished state in Octopussy, the Octobot printer dashboard.", "note": "Exact inverse of the primary purple. Farthest in hue from the pointer, so it weakens the pointer least."},
     {"id": "neon-green", "name": "Bright green", "hex": "#2AFF00", "status": "approved", "group": "Neon greens", "family": "green", "approved": "2026-11-30", "rule": "12", "role": "No job assigned yet.", "note": "Halfway between lime and spring green."},
-    {"id": "neon-spring", "name": "Spring-style green", "hex": "#04FA58", "status": "approved", "group": "Neon greens", "family": "green", "approved": "2026-11-30", "rule": "12", "role": "No job assigned yet.", "note": "Inverse of the lobe pink. Not the web color named SpringGreen, which is #00FF7F. Closest in hue to the pointer."},
+    {"id": "neon-spring", "name": "Spring-style green", "hex": "#04FA58", "status": "approved", "group": "Neon greens", "family": "green", "approved": "2026-11-30", "rule": "12", "role": "Going well: the Printing state and anything at temperature in Octopussy, the Octobot printer dashboard.", "note": "Inverse of the lobe pink. Not the web color named SpringGreen, which is #00FF7F. Closest in hue to the pointer."},
+
+    {"id": "gold", "name": "Gold", "hex": "#FFB800", "status": "approved", "group": "Heat accents", "family": "yellow", "approved": "2026-12-20", "rule": "12", "role": "Heat, with neon orange: the Heating state, anything still warming up, the nozzle dot. First used in Octopussy, the Octobot printer dashboard.", "note": "A true gold, not from the brand artwork. Reads as heat without drifting toward red, and sits beside the neon greens. 11.6:1 on dark."},
+    {"id": "neon-orange", "name": "Neon orange", "hex": "#FF8A00", "status": "approved", "group": "Heat accents", "family": "orange", "approved": "2026-12-20", "rule": "12", "role": "Heat, with gold: the hotter of the two warm accents. First used in Octopussy, the Octobot printer dashboard.", "note": "Sits between the red-orange and the yellow, with a golden undertone. Started as a gap-filler proposal; approved together with gold. 8.5:1 on dark."},
 
     {"id": "recording-crimson", "name": "Recording crimson", "hex": "#DC143C", "status": "approved", "group": "Recording sign", "family": "red", "approved": "2026-11-15", "rule": "17", "role": "One of three colors the Recording label and circle shift between.", "note": "4.0:1 on dark: set the label large or bold. The only place red is used."},
     {"id": "recording-warm-red", "name": "Recording warm red", "hex": "#FF1900", "status": "approved", "group": "Recording sign", "family": "red", "approved": "2026-11-15", "rule": "17", "role": "Second color in the Recording shift.", "note": ""},
@@ -67,7 +70,6 @@
     {"id": "green-darker-spring", "name": "Darker spring green", "hex": "#00882D", "status": "open", "group": "Greens", "family": "green", "role": "", "note": "Made up by Claude as a darker partner for the spring-style green. 4.4:1 on dark and on white."},
 
     {"id": "proposed-yellow", "name": "Highlighter yellow", "hex": "#FFE600", "status": "proposed", "group": "Gap-fillers", "family": "yellow", "role": "", "note": "Claude's proposal: a true yellow in the same neon strength as the greens."},
-    {"id": "proposed-orange", "name": "Neon orange", "hex": "#FF8A00", "status": "proposed", "group": "Gap-fillers", "family": "orange", "role": "", "note": "Claude's proposal: sits between the red-orange and the yellow, with a golden undertone."},
     {"id": "proposed-aqua", "name": "Neon aqua", "hex": "#00E5CF", "status": "proposed", "group": "Gap-fillers", "family": "aqua", "role": "", "note": "Claude's proposal: fills the gap between the greens and the glow blue."},
 
     {"id": "proposed-surface", "name": "Violet surface", "hex": "#1B0A33", "status": "not-used", "group": "Passed over", "family": "neutral", "role": "", "note": "Claude's gap-filler idea, replaced: the CockyCam program already has the real one (Card #1A0132), so this is not needed."},
